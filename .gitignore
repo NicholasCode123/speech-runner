@@ -14,7 +14,9 @@
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 *.log
+
 Model/data/
+
 # Memory Profiler generated files
 # MemoryCaptures can get excessive in size
 # They also could contain extremely sensitive data
@@ -137,6 +139,7 @@ crashlytics-build.properties
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
+
 # Unity project inside repository
 /Speech Runner Unity Project/[Ll]ibrary/
 /Speech Runner Unity Project/[Tt]emp/
@@ -145,3 +148,4 @@ crashlytics-build.properties
 /Speech Runner Unity Project/[Bb]uilds/
 /Speech Runner Unity Project/[Ll]ogs/
 /Speech Runner Unity Project/[Uu]ser[Ss]ettings/
+
