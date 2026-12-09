@@ -1,0 +1,113 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SocialPlatforms.Impl;
+using TMPro;
+using System.Runtime.InteropServices;
+public class PlayerController : MonoBehaviour
+{
+    
+    private float[] lanePositions = new float[] { -1.05f, -0.2f, 0.6f };
+    private int currentLane = 2;
+    public Rigidbody rb;
+    public SpeechClassifier SC;
+    private Vector3 initialPosition = new Vector3( 0.59f, -0.73f, 1.6f);
+    public UIManager uiManager;
+    public TileManager tileManager;
+
+
+    private bool isGrounded = true;
+    public float laneChangeSpeed;
+    public float forwardSpeed;
+    public float jumpForce;
+
+    private int score = 0;
+
+    public bool restartGame;
+    private int bestScore = 0;
+    private float scoreTimer = 0f;
+    public float scoreInterval = 0.5f;
+    void Update()
+    {
+        scoreTimer += Time.deltaTime;
+
+        if (uiManager.gameIsPlaying == true)
+        {
+            if (scoreTimer >= scoreInterval)
+            {
+                score++;
+                scoreTimer = 0f;
+                uiManager.scoreText.text = "Score : " + score;
+                uiManager.pauseScoreText.text = uiManager.scoreText.text;
+
+
+            }
+        }
+    
+        
+        Vector3 targetPosition = transform.position;
+        if (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame || SC.prediction == "left")
+        {
+            ChangeLane(-1); 
+        }
+        else if (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame || SC.prediction == "right")
+        {
+            ChangeLane(1);  
+        }
+        else if (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame || SC.prediction == "up")
+        {
+            if (isGrounded == true)
+            {
+                rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+                isGrounded = false;
+            }
+           
+        }
+        SC.prediction = "";
+      
+
+        targetPosition.x = lanePositions[currentLane];
+        targetPosition.z += forwardSpeed * Time.deltaTime;
+        transform.position = Vector3.Lerp(transform.position, targetPosition, laneChangeSpeed * Time.deltaTime);
+    }
+   
+
+    void ChangeLane(int direction)
+    {
+        
+        currentLane += direction;
+        currentLane = Mathf.Clamp(currentLane, 0, lanePositions.Length - 1);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Ground"))
+        {
+            isGrounded = true;
+        }
+     
+        
+        if (collision.gameObject.CompareTag("Obstacle") || collision.transform.parent.CompareTag("Obstacle"))
+        {
+            restartGame = true;
+            Time.timeScale = 0f;
+            uiManager.gameOverMenu.SetActive(true);
+            uiManager.hudMenu.SetActive(false);
+            transform.position = initialPosition; 
+
+            if (bestScore < score)
+            {
+                bestScore = score;
+            }
+            tileManager.spawnZ = 0;
+            tileManager.ClearAllTiles();
+            for (int i = 0; i < tileManager.numberOfTiles; i++)
+            {
+                tileManager.SpawnTile();
+            }
+            
+            uiManager.bestScoreText.text = "Best Score : " + bestScore;
+            score = 0;
+            uiManager.scoreText.text = "Score : " + score;
+        }
+    }
+}
