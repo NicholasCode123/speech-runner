@@ -31,23 +31,29 @@ public class UIManager : MonoBehaviour
         if (SC.prediction == "stop")
         {
             PauseGame();
-        }
-
-        if (SC.prediction == "go")
-        {
-            ResumeGame();
+          
         }
         if (SC.prediction == "go" && startGame == false)
         {
             StartGame();
             startGame = true;
+       
         }
-        if (SC.prediction == "go" && player.restartGame == true) 
-        { 
+        else if (SC.prediction == "go" && player.restartGame == true)
+        {
             player.restartGame = false;
             Restartgame();
+            print("HI");
+       
+        }
+        else if (SC.prediction == "go")
+        {
+            ResumeGame();
+            print("HI 2");
+     
 
         }
+       
 
     }
     public void StartGame()

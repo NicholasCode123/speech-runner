@@ -14,7 +14,7 @@ public class PlayerController : MonoBehaviour
     public UIManager uiManager;
     public TileManager tileManager;
 
-
+    public Animator anim;
     private bool isGrounded = true;
     public float laneChangeSpeed;
     public float forwardSpeed;
@@ -26,6 +26,11 @@ public class PlayerController : MonoBehaviour
     private int bestScore = 0;
     private float scoreTimer = 0f;
     public float scoreInterval = 0.5f;
+
+    private void Start()
+    {
+        anim.SetFloat("Speed", 1f);
+    }
     void Update()
     {
         scoreTimer += Time.deltaTime;
@@ -58,9 +63,21 @@ public class PlayerController : MonoBehaviour
             if (isGrounded == true)
             {
                 rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+                anim.SetBool("Jump", true);
+                anim.SetBool("Hang", false);
+
                 isGrounded = false;
             }
            
+        }
+
+        if (rb.linearVelocity.y < 0)
+        {
+            anim.SetBool("Fall", true);
+        }
+        else
+        {
+            anim.SetBool("Fall", false);
         }
         SC.prediction = "";
       
@@ -83,12 +100,14 @@ public class PlayerController : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             isGrounded = true;
+            anim.SetBool("Jump", false);
         }
      
         
         if (collision.gameObject.CompareTag("Obstacle") || collision.transform.parent.CompareTag("Obstacle"))
         {
             restartGame = true;
+            print(restartGame);
             Time.timeScale = 0f;
             uiManager.gameOverMenu.SetActive(true);
             uiManager.hudMenu.SetActive(false);
