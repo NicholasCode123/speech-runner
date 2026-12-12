@@ -25,3 +25,14 @@ The project integrates a custom-trained speech classification model with Unity t
 ## Project Structure
 - `Model/` – Trained speech classification models.
 - `Speech Runner Unity Project/` – Unity game project.
+
+
+## Assets & Credits
+
+This project uses the following assets from the Unity Asset Store:
+
+- [Car Track City Lite](https://assetstore.unity.com/packages/3d/environments/urban/car-track-city-lite-403556)
+- [MINIMO Starter Pack — Unity Asset Store] (https://assetstore.unity.com/packages/3d/characters/minimo-starter-pack-free-character-essential-controls-363332)
+- [Simple Button Set 02] https://assetstore.unity.com/packages/2d/gui/icons/simple-button-set-02-184903
+- [Fatality FPS Gaming Font] https://assetstore.unity.com/packages/2d/fonts/fatality-fps-gaming-font-216954
+
