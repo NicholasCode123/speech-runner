@@ -17,7 +17,7 @@ public class UIManager : MonoBehaviour
 
 
 
-    private bool startGame;
+    private bool startGame = false;
     public bool gameIsPlaying = false;
     void Start()
     {
@@ -28,6 +28,9 @@ public class UIManager : MonoBehaviour
 
     void Update()
     {
+    
+
+        print("2"+SC.prediction);
         if (SC.prediction == "stop")
         {
             PauseGame();
@@ -35,6 +38,7 @@ public class UIManager : MonoBehaviour
         }
         if (SC.prediction == "go" && startGame == false)
         {
+            print("Hi2");
             StartGame();
             startGame = true;
        
@@ -43,13 +47,13 @@ public class UIManager : MonoBehaviour
         {
             player.restartGame = false;
             Restartgame();
-            print("HI");
+  
        
         }
         else if (SC.prediction == "go")
         {
             ResumeGame();
-            print("HI 2");
+    
      
 
         }

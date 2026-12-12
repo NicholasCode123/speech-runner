@@ -6,11 +6,11 @@ using System.Runtime.InteropServices;
 public class PlayerController : MonoBehaviour
 {
     
-    private float[] lanePositions = new float[] { -1.05f, -0.2f, 0.6f };
+    private float[] lanePositions = new float[] {0.1f, 0.75f, 1.6f };
     private int currentLane = 2;
     public Rigidbody rb;
     public SpeechClassifier SC;
-    private Vector3 initialPosition = new Vector3( 0.59f, -0.73f, 1.6f);
+    private Vector3 initialPosition;
     public UIManager uiManager;
     public TileManager tileManager;
 
@@ -30,6 +30,12 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         anim.SetFloat("Speed", 1f);
+        initialPosition = transform.position;
+    }
+
+    void cancelRoll()
+    {
+        anim.SetBool("Roll", false);
     }
     void Update()
     {
@@ -47,16 +53,23 @@ public class PlayerController : MonoBehaviour
 
             }
         }
+        print("1"+SC.prediction);
     
         
         Vector3 targetPosition = transform.position;
         if (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame || SC.prediction == "left")
         {
-            ChangeLane(-1); 
+            ChangeLane(-1);
+     
         }
         else if (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame || SC.prediction == "right")
         {
             ChangeLane(1);  
+        }
+        else if (Keyboard.current.sKey.wasPressedThisFrame || Keyboard.current.downArrowKey.wasPressedThisFrame || SC.prediction == "down")
+        {
+            anim.SetBool("Roll", true);
+            Invoke("cancelRoll", 0.5f);
         }
         else if (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame || SC.prediction == "up")
         {
@@ -111,6 +124,8 @@ public class PlayerController : MonoBehaviour
             Time.timeScale = 0f;
             uiManager.gameOverMenu.SetActive(true);
             uiManager.hudMenu.SetActive(false);
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
             transform.position = initialPosition; 
 
             if (bestScore < score)
