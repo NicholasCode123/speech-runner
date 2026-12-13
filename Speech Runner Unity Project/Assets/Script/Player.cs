@@ -1,8 +1,9 @@
+using System.Runtime.InteropServices;
+using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SocialPlatforms.Impl;
-using TMPro;
-using System.Runtime.InteropServices;
 public class PlayerController : MonoBehaviour
 {
     
@@ -21,28 +22,50 @@ public class PlayerController : MonoBehaviour
     public float jumpForce;
 
     private int score = 0;
+    public AudioSource bgmSource;
+    public AudioSource sfxSource;
 
+    public AudioClip bgmMusic;
+    public AudioClip jumpSFX;
+    public AudioClip rollSFX;
+    public AudioClip gameOverSFX;
     public bool restartGame;
     private int bestScore = 0;
     private float scoreTimer = 0f;
     public float scoreInterval = 0.5f;
+    public BoxCollider bodyCollider;
 
+    private Vector3 normalSize;
+    private Vector3 normalCenter;
+    private bool isRolling = false;
     private void Start()
     {
         anim.SetFloat("Speed", 1f);
         initialPosition = transform.position;
+        normalSize = bodyCollider.size;
+        normalCenter = bodyCollider.center;
+        bgmSource.clip = bgmMusic;
+        bgmSource.Play();
     }
 
     void cancelRoll()
     {
         anim.SetBool("Roll", false);
+
+        bodyCollider.size = normalSize;
+        bodyCollider.center = normalCenter;
+
+        isRolling = false;
     }
     void Update()
     {
+
+        
         scoreTimer += Time.deltaTime;
 
         if (uiManager.gameIsPlaying == true)
         {
+            
             if (scoreTimer >= scoreInterval)
             {
                 score++;
@@ -66,15 +89,27 @@ public class PlayerController : MonoBehaviour
         {
             ChangeLane(1);  
         }
-        else if (Keyboard.current.sKey.wasPressedThisFrame || Keyboard.current.downArrowKey.wasPressedThisFrame || SC.prediction == "down")
+        else if ((Keyboard.current.sKey.wasPressedThisFrame ||
+          Keyboard.current.downArrowKey.wasPressedThisFrame ||
+          SC.prediction == "down") && !isRolling)
         {
+            isRolling = true;
+
+            sfxSource.PlayOneShot(rollSFX);
             anim.SetBool("Roll", true);
-            Invoke("cancelRoll", 0.5f);
+
+            bodyCollider.size = new Vector3(normalSize.x, 0.84f, normalSize.z);
+            bodyCollider.center = new Vector3(normalCenter.x, 0.41f, normalCenter.z);
+
+            Invoke(nameof(cancelRoll), 0.5f);
         }
         else if (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame || SC.prediction == "up")
         {
+           
             if (isGrounded == true)
             {
+          
+                sfxSource.PlayOneShot(jumpSFX);
                 rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
                 anim.SetBool("Jump", true);
                 anim.SetBool("Hang", false);
@@ -84,7 +119,7 @@ public class PlayerController : MonoBehaviour
            
         }
 
-        if (rb.linearVelocity.y < 0)
+        if (rb.linearVelocity.y < -0.2f)
         {
             anim.SetBool("Fall", true);
         }
@@ -119,6 +154,8 @@ public class PlayerController : MonoBehaviour
         
         if (collision.gameObject.CompareTag("Obstacle") || collision.transform.parent.CompareTag("Obstacle"))
         {
+   
+            sfxSource.PlayOneShot(gameOverSFX);
             restartGame = true;
             print(restartGame);
             Time.timeScale = 0f;
