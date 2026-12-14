@@ -11,6 +11,7 @@ The project integrates a custom-trained speech classification model with Unity t
 - **Left** – Move left
 - **Right** – Move right
 - **Up** – Jump
+- **Down** - Roll
 - **Go** – Resume/start movement
 - **Stop** – Pause the game
 
