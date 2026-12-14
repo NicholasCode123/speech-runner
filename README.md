@@ -26,7 +26,19 @@ The project integrates a custom-trained speech classification model with Unity t
 - `Model/` – Trained speech classification models.
 - `Speech Runner Unity Project/` – Unity game project.
 
+## How to Run the Game
 
+1. Download the game ZIP file from this repository.
+2. Extract the ZIP file to your preferred location.
+3. Open the extracted folder.
+4. Locate and double-click the `Speech Runner.exe` file to launch the game.
+
+
+**Note:**
+- Make sure your microphone is connected and working.
+- Use a quiet environment for better speech recognition accuracy.
+
+  
 ## Assets & Credits
 
 This project uses the following assets from the Unity Asset Store:
